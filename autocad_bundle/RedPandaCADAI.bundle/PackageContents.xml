@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage
+  SchemaVersion="1.0"
+  AutodeskProduct="AutoCAD"
+  ProductType="Application"
+  Name="Red Panda CAD AI Assistant"
+  AppVersion="1.1.0"
+  Description="Asistente de IA arquitectónico y estructural conectado en tiempo real con AutoCAD (Gemini, ChatGPT, Claude, OpenCode y Chat API)."
+  Author="Legan"
+  Icon="./Contents/red_panda.ico"
+  ProductCode="{8A4E6F2B-9C1D-4E7A-B352-7D1F4A8C9E01}"
+  UpgradeCode="{C19B3D4E-6F2A-48B1-9E04-5A7C8D2F1B02}"
+  FriendlyVersion="1.1.0">
+
+  <CompanyDetails
+    Name="Legan · Red Panda CAD AI"
+    Url="https://github.com/Legan005/Red-Panda-CAD-AI" />
+
+  <RuntimeRequirements
+    OS="Win64"
+    Platform="AutoCAD*"
+    SeriesMin="R23.0" />
+
+  <Components Description="Interfaz Ribbon, íconos y comando REDPANDA">
+    <RuntimeRequirements
+      SupportPath="./Contents"
+      OS="Win64"
+      Platform="AutoCAD*"
+      SeriesMin="R23.0" />
+
+    <!-- Botón en barra superior (pestaña Red Panda AI + Add-ins) -->
+    <ComponentEntry
+      AppName="RedPandaRibbonUI"
+      Version="1.1.0"
+      ModuleName="./Contents/RedPandaCADAI.cuix"
+      LoadOnAutoCADStartup="True" />
+
+    <!-- Comando nativo REDPANDA en cada plano abierto -->
+    <ComponentEntry
+      AppName="RedPandaCommand"
+      Version="1.1.0"
+      ModuleName="./Contents/redpanda.lsp"
+      PerDocument="True"
+      LoadOnAutoCADStartup="True"
+      LoadOnCommandInvocation="True">
+      <Commands GroupName="REDPANDACADAI">
+        <Command Global="REDPANDA" Local="REDPANDA" />
+      </Commands>
+    </ComponentEntry>
+  </Components>
+</ApplicationPackage>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Fondo circular oscuro con sutil anillo rojo -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#121216" stroke="#E53935" stroke-width="3"/>
+
+  <!-- Orejas del panda rojo (borde crema característico + interior oscuro) -->
+  <path d="M22 50C17 31 24 18 35 17C44 16 53 25 56 35Z" fill="#F5EFE6"/>
+  <path d="M25 47C22 33 27 23 35 22C42 22 48 28 51 36Z" fill="#C62828"/>
+  <path d="M29 44C27 35 30 28 36 28C40 28 44 32 46 37Z" fill="#181416"/>
+
+  <path d="M106 50C111 31 104 18 93 17C84 16 75 25 72 35Z" fill="#F5EFE6"/>
+  <path d="M103 47C106 33 101 23 93 22C86 22 80 28 77 36Z" fill="#C62828"/>
+  <path d="M99 44C101 35 98 28 92 28C88 28 84 32 82 37Z" fill="#181416"/>
+
+  <!-- Cabeza ancha de panda rojo -->
+  <path d="M64 28C87 28 106 43 108 65C109 80 98 94 84 99C77 102 71 104 64 104C57 104 51 102 44 99C30 94 19 80 20 65C22 43 41 28 64 28Z" fill="#D9382E"/>
+
+  <!-- Sombra superior sutil en la frente -->
+  <path d="M64 28C80 28 93 36 101 48C92 41 79 37 64 37C49 37 36 41 27 48C35 36 48 28 64 28Z" fill="#B71C1C"/>
+
+  <!-- Mejillas crema características -->
+  <path d="M21 66C20 79 29 91 44 96C40 87 38 78 39 69C31 67 25 66 21 66Z" fill="#F5EFE6"/>
+  <path d="M107 66C108 79 99 91 84 96C88 87 90 78 89 69C97 67 103 66 107 66Z" fill="#F5EFE6"/>
+
+  <!-- Franjas oscuras bajo los ojos (rasgo icónico del panda rojo) -->
+  <path d="M40 69C45 71 50 76 52 84L44 96C38 89 37 78 40 69Z" fill="#1A1517"/>
+  <path d="M88 69C83 71 78 76 76 84L84 96C90 89 91 78 88 69Z" fill="#1A1517"/>
+
+  <!-- Manchas crema sobre las cejas -->
+  <ellipse cx="47" cy="52" rx="6.5" ry="4" transform="rotate(-14 47 52)" fill="#F5EFE6"/>
+  <ellipse cx="81" cy="52" rx="6.5" ry="4" transform="rotate(14 81 52)" fill="#F5EFE6"/>
+
+  <!-- Hocico crema -->
+  <ellipse cx="64" cy="83" rx="16" ry="13" fill="#F5EFE6"/>
+
+  <!-- Ojos brillantes -->
+  <circle cx="46" cy="64" r="6.2" fill="#111014"/>
+  <circle cx="82" cy="64" r="6.2" fill="#111014"/>
+  <circle cx="48" cy="62" r="2.1" fill="#FFFFFF"/>
+  <circle cx="84" cy="62" r="2.1" fill="#FFFFFF"/>
+
+  <!-- Nariz y sonrisa sutil -->
+  <path d="M57 77C57 74.5 60 73 64 73C68 73 71 74.5 71 77C71 79.8 67.2 83 64 83C60.8 83 57 79.8 57 77Z" fill="#151215"/>
+  <path d="M64 83V87M58 88.5C60 91 62.5 91 64 88.5C65.5 91 68 91 70 88.5" stroke="#151215" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

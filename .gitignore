@@ -1,0 +1,44 @@
+# Entornos virtuales y compilación Python
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Artefactos de compilación y empaquetado (los instaladores van en GitHub Releases)
+build/
+dist/
+*.spec
+!installer/RedPandaCADAI.spec
+*.exe
+*.zip
+
+# Datos locales, configuración, secretos e historial (NUNCA subir a GitHub)
+.env
+.env.*
+*.key
+*.pem
+*.db
+*.sqlite
+*.sqlite3
+*.log
+config.json
+notas_ia.md
+agent_workspace/
+
+# Archivos de diseño / multimedia locales temporales
+*.dwg
+*.dxf
+*.bak
+*.mp4
+*.mov
+*.mkv
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red Panda CAD AI Assistant</title>
+  <link rel="stylesheet" href="vendor/xterm.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Barra superior de pestañas Multi-IA (estilo Formando ARQ + Gemini) -->
+    <header class="topbar">
+      <div class="ai-tabs" id="ai-tabs" role="tablist">
+        <button class="ai-tab" role="tab" aria-selected="false" data-tab="agy" title="Gemini (Antigravity CLI · Tu cuenta Google AI Pro, sin API Key)">
+          <span class="tab-dot hidden" data-dot="agy"></span>
+          <span>Gemini</span>
+          <span class="tab-plus hidden" data-plus="agy">+</span>
+        </button>
+        <button class="ai-tab" role="tab" aria-selected="false" data-tab="codex" title="ChatGPT (OpenAI Codex CLI · Tu cuenta ChatGPT)">
+          <span class="tab-dot hidden" data-dot="codex"></span>
+          <span>ChatGPT</span>
+          <span class="tab-plus hidden" data-plus="codex">+</span>
+        </button>
+        <button class="ai-tab" role="tab" aria-selected="false" data-tab="claude" title="Claude (Claude Code CLI · Tu cuenta Claude)">
+          <span class="tab-dot hidden" data-dot="claude"></span>
+          <span>Claude</span>
+          <span class="tab-plus hidden" data-plus="claude">+</span>
+        </button>
+        <button class="ai-tab" role="tab" aria-selected="false" data-tab="opencode" title="OpenCode (Modelos gratuitos y multi-IA)">
+          <span class="tab-dot hidden" data-dot="opencode"></span>
+          <span>OpenCode</span>
+          <span class="tab-plus hidden" data-plus="opencode">+</span>
+        </button>
+        <button class="ai-tab" role="tab" aria-selected="false" data-tab="chat_api" title="Chat integrado con API Key u Ollama/LM Studio local">
+          <span>Chat API</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-update-badge" class="update-badge hidden" title="Hay una nueva versión disponible de Red Panda CAD AI Assistant">
+          Actualizar
+        </button>
+
+        <button id="btn-home" class="icon-btn" title="Inicio · Elegir IA" aria-label="Inicio">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20h14V9.5"></path>
+          </svg>
+        </button>
+
+        <button id="btn-notes" class="icon-btn" title="Notas de tu despacho (estándares fijos para la IA)" aria-label="Notas">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+        </button>
+
+        <button id="btn-pin" class="icon-btn pin-auto" title="Solo sobre AutoCAD (clic para cambiar modo)" aria-label="Modo flotante">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 17v5"></path>
+            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4H7v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"></path>
+          </svg>
+        </button>
+
+        <button id="btn-settings" class="icon-btn" title="Configuración de API Keys y MCP" aria-label="Configuración">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Barra compacta de AutoCAD + Deshacer -->
+    <div class="cad-bar">
+      <div class="cad-status-pill" id="cad-status-group" title="Haz clic para actualizar el estado del dibujo activo">
+        <span id="cad-dot" class="status-dot offline"></span>
+        <span id="cad-status-text" class="cad-status-text">Buscando AutoCAD...</span>
+        <button id="btn-refresh-cad" class="mini-icon-btn" title="Actualizar estado de AutoCAD">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="cad-bar-actions">
+        <div class="perm-popover-wrap" id="backup-popover-wrap">
+          <div id="backup-popover" class="perm-popover backup-popover hidden" role="menu">
+            <div class="perm-popover-header" data-i18n="backup_header">RESPALDOS RÁPIDOS (.DWG)</div>
+            <button type="button" class="perm-option" id="btn-backup-now">
+              <div class="perm-option-title"><span data-i18n="backup_now_title">Crear respaldo ahora</span></div>
+              <div class="perm-option-desc" data-i18n="backup_now_desc">Guarda una copia con fecha y hora sin modificar tu plano abierto.</div>
+            </button>
+            <button type="button" class="perm-option" id="btn-open-backups">
+              <div class="perm-option-title"><span data-i18n="backup_open_title">Abrir carpeta de respaldos</span></div>
+              <div class="perm-option-desc" data-i18n="backup_open_desc">Abre en el Explorador tus copias guardadas para recuperar cualquiera.</div>
+            </button>
+          </div>
+
+          <button type="button" id="btn-backup-cad" class="undo-cad-btn" title="Crear respaldo rápido (.dwg) o abrir carpeta de respaldos">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span data-i18n="btn_backup">Respaldo</span>
+            <span class="perm-caret">▾</span>
+          </button>
+        </div>
+
+        <button id="btn-undo-cad" class="undo-cad-btn" title="Deshacer la última acción en AutoCAD (_.U)">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 14 4 9 9 4"></polyline>
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+          </svg>
+          <span data-i18n="btn_undo">Deshacer</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- VISTA 1: PANTALLA INICIAL PARA ELEGIR QUÉ IA USAR                -->
+    <!-- ================================================================ -->
+    <section id="view-welcome" class="workspace-view welcome-view">
+      <div class="welcome-scroll">
+        <div class="welcome-hero">
+          <div class="welcome-lang-row">
+            <div class="lang-switch" role="group" aria-label="Language / Idioma">
+              <button type="button" id="btn-lang-es" class="lang-btn active" data-lang="es">ES</button>
+              <button type="button" id="btn-lang-en" class="lang-btn" data-lang="en">EN</button>
+            </div>
+          </div>
+          <div class="hero-sparkle">
+            <img src="assets/red_panda.svg" alt="Red Panda CAD AI Assistant" class="hero-logo-img" />
+          </div>
+          <h1 class="hero-title">Red Panda CAD AI Assistant</h1>
+          <p class="empty-desc" data-i18n="welcome_subtitle">
+            Elige tu IA para AutoCAD: todas se conectan automáticamente a tu dibujo abierto (lectura de capas, geometría, AutoLISP ejecutivo y vista en pantalla).
+          </p>
+        </div>
+
+        <div id="welcome-ai-grid" class="welcome-ai-grid">
+          <!-- Generado dinámicamente con estado real de instalación -->
+        </div>
+
+        <details class="welcome-changelog">
+          <summary class="changelog-summary">
+            <span class="changelog-pill">v1.1</span>
+            <span class="changelog-heading" data-i18n="changelog_heading">Novedades · Bloques, Layouts, Pies de plano y Diagnóstico</span>
+            <span class="changelog-caret">▾</span>
+          </summary>
+          <ul class="changelog-list" data-i18n-html="changelog_items">
+            <li>
+              <strong>Tus propios bloques del plano:</strong>
+              usa <strong>⚡ Acciones → Usar bloques existentes</strong> o dile <em>«lista mis bloques e inserta puertas/muebles»</em>. Sirve para reutilizar la librería de tu propio <code>.dwg</code> sin redibujar mobiliario desde cero.
+            </li>
+            <li>
+              <strong>Simbología arquitectónica ejecutiva:</strong>
+              pídele puertas con abatimiento, ventanas con cancelería, niveles (<code>N.P.T.</code>), Norte o marcas de corte. Sirve para dibujar plantas y detalles con calidad profesional al instante.
+            </li>
+            <li>
+              <strong>Layouts y Pies de plano (cajetines):</strong>
+              usa <strong>⚡ Acciones → Rellenar pie de plano</strong> o pídele <em>«actualiza proyecto, fecha y escala en todos mis Layouts»</em>. Sirve para llenar todos tus cajetines en segundos y revisar presentaciones antes de plotear.
+            </li>
+            <li>
+              <strong>Menú Respaldo ▾ y Diagnóstico rápido:</strong>
+              pulsa <strong>Respaldo ▾</strong> arriba para guardar copias <code>.dwg</code> o abrir la carpeta de respaldos, y usa <strong>⚙️ → Diagnóstico rápido</strong> para comprobar en 1 clic que AutoCAD y tu IA están conectados.
+            </li>
+          </ul>
+        </details>
+
+        <div class="welcome-tips-card">
+          <div class="tips-title" data-i18n="tips_title">Cómo funciona</div>
+          <ul class="tips-list" data-i18n-html="tips_items">
+            <li><strong>1. Instalación rápida (sin API Key):</strong> elige tu IA arriba. Para <em>Gemini</em> con tu cuenta de Google, solo descarga <strong>Google Antigravity</strong> con 1 clic e inicia sesión. Para <em>ChatGPT</em> o <em>Claude</em>, pulsa <em>Instalar aquí</em> y entra con tu cuenta.</li>
+            <li><strong>2. Cómo usarlo:</strong> abre tu plano en AutoCAD (verás el punto verde arriba) y pídele en español lo que quieras dibujar, detallar o revisar.</li>
+            <li><strong>3. Modo automático:</strong> deja activo <strong>Permisos: Sin preguntar</strong> abajo para que trabaje solo sin interrumpirte. Si algo no te convence, usa el botón <strong>Deshacer</strong>.</li>
+            <li><strong>4. Herramientas extra:</strong> usa <strong>Vista CAD</strong> para que la IA vea tu pantalla, pega imágenes con <code>Ctrl+V</code>, guarda los estándares de tu despacho en <strong>Notas</strong> o usa <strong>Chat API</strong> si prefieres claves API u Ollama sin internet.</li>
+          </ul>
+        </div>
+
+        <div id="welcome-opensource-card" class="welcome-opensource-card">
+          <div class="opensource-top">
+            <span class="opensource-badge">OPEN SOURCE · MIT</span>
+            <span class="opensource-version" id="welcome-version-text">v1.1.0</span>
+          </div>
+          <p class="opensource-desc" data-i18n="opensource_desc">
+            Proyecto Open Source gratuito y de código abierto (Licencia MIT), creado para arquitectos e ingenieros.
+          </p>
+          <button type="button" id="btn-welcome-github" class="opensource-github-btn hidden">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <path d="M12 0.5C5.37 0.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.2 11.39.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.08 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.7.83.58C20.56 22.3 24 17.8 24 12.5 24 5.87 18.63 0.5 12 0.5z"></path>
+            </svg>
+            <span data-i18n="github_btn">Ver en GitHub · Actualizaciones y comentarios</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VISTA 2: TERMINAL NATIVA EMBEBIDA (Gemini / ChatGPT / Claude...) -->
+    <!-- ================================================================ -->
+    <section id="view-cli" class="workspace-view cli-view hidden">
+      <!-- Subbarra de control de la sesión CLI -->
+      <div class="cli-subbar">
+        <div class="cli-subbar-left">
+          <span id="cli-session-dot" class="status-dot offline"></span>
+          <span id="cli-session-title" class="cli-session-title">Gemini (Antigravity CLI)</span>
+          <span id="cli-mcp-pill" class="cli-mcp-pill">MCP autocad-ia</span>
+        </div>
+        <div class="cli-subbar-right">
+          <button id="btn-cli-restart" class="subbar-btn" title="Reiniciar esta sesión de IA" data-i18n="cli_restart">↻ Reiniciar</button>
+          <button id="btn-cli-stop" class="subbar-btn danger" title="Cerrar esta sesión de IA" data-i18n="cli_stop">■ Cerrar</button>
+        </div>
+      </div>
+
+      <!-- Tarjeta si el CLI aún no está instalado -->
+      <div id="cli-not-installed" class="cli-install-view hidden">
+        <div class="install-card">
+          <h2 id="install-cli-name">Claude Code</h2>
+          <p id="install-cli-desc" class="empty-desc"></p>
+          <div class="install-cmd-box">
+            <code id="install-cli-cmd"></code>
+          </div>
+          <div class="install-actions">
+            <button id="btn-cli-install-here" class="btn-primary">Instalar aquí</button>
+            <button id="btn-cli-copy-install" class="btn-secondary-inline">Copiar comando</button>
+            <button id="btn-cli-recheck" class="btn-ghost" data-i18n="cli_recheck">Ya lo instalé · Verificar</button>
+          </div>
+          <p id="install-cli-help" class="help-text">Al terminar la instalación, pulsa «Ya lo instalé · Verificar» o «↻ Reiniciar» arriba y se abrirá conectado automáticamente a AutoCAD.</p>
+        </div>
+      </div>
+
+      <!-- Contenedor real de xterm.js (una instancia viva por pestaña) -->
+      <div id="cli-terminals-host" class="cli-terminals-host"></div>
+
+      <!-- Barra inferior de herramientas rápidas para la IA embebida -->
+      <div class="cli-bottom-bar">
+        <button id="btn-cli-capture" class="composer-pill-btn" title="Capturar vista de AutoCAD e insertar la imagen en la IA">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span data-i18n="btn_cad_view">Vista CAD</span>
+        </button>
+
+        <button id="btn-cli-attach" class="composer-pill-btn" title="Elegir imagen, PDF o .dwg e insertar su ruta en la IA">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span data-i18n="btn_image_file">Imagen / Archivo...</span>
+        </button>
+
+        <button id="btn-cli-mcp-sync" class="composer-pill-btn" title="Asegurar conexión MCP autocad-ia y notas del despacho">
+          <span>MCP</span>
+        </button>
+
+        <!-- Botón desplegable de Acciones rápidas de arquitectura -->
+        <div class="perm-popover-wrap" id="cli-actions-popover-wrap">
+          <div id="cli-actions-popover" class="perm-popover model-popover hidden" role="menu">
+            <div class="perm-popover-header" data-i18n="actions_header">ACCIONES RÁPIDAS CAD</div>
+            <div id="cli-actions-options" class="model-options-list model-options-scroll"></div>
+            <div class="perm-popover-footer" data-i18n="actions_cli_footer">
+              Envía la orden profesional lista a tu IA sobre el plano abierto.
+            </div>
+          </div>
+
+          <button type="button" id="btn-cli-actions" class="composer-pill-btn perm-trigger-btn" title="Tareas frecuentes de arquitectura en 1 clic">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span class="perm-prefix" data-i18n="btn_actions">Acciones</span>
+            <span class="perm-caret">▾</span>
+          </button>
+        </div>
+
+        <!-- Botón desplegable para elegir el Modelo de tu IA (Gemini, ChatGPT, Claude, OpenCode) -->
+        <div class="perm-popover-wrap" id="cli-model-popover-wrap">
+          <div id="cli-model-popover" class="perm-popover model-popover hidden" role="menu">
+            <div id="cli-model-popover-header" class="perm-popover-header">MODELO DE TU IA</div>
+            <div id="cli-model-options" class="model-options-list"></div>
+            <div class="perm-popover-footer" data-i18n="model_cli_footer">
+              Cambia de modelo en vivo sin perder tu conversación actual.
+            </div>
+          </div>
+
+          <button type="button" id="btn-cli-model" class="composer-pill-btn perm-trigger-btn" title="Elegir o cambiar el modelo activo de esta IA">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+              <rect x="9" y="9" width="6" height="6"></rect>
+              <line x1="9" y1="1" x2="9" y2="4"></line>
+              <line x1="15" y1="1" x2="15" y2="4"></line>
+              <line x1="9" y1="20" x2="9" y2="23"></line>
+              <line x1="15" y1="20" x2="15" y2="23"></line>
+              <line x1="20" y1="9" x2="23" y2="9"></line>
+              <line x1="20" y1="14" x2="23" y2="14"></line>
+              <line x1="1" y1="9" x2="4" y2="9"></line>
+              <line x1="1" y1="14" x2="4" y2="14"></line>
+            </svg>
+            <span class="perm-prefix" data-i18n="btn_model">Modelo</span>
+            <span class="perm-caret">▾</span>
+          </button>
+        </div>
+
+        <!-- Botón desplegable de Permisos de tu IA -->
+        <div class="perm-popover-wrap" id="perm-popover-wrap">
+          <div id="perm-popover" class="perm-popover hidden" role="menu">
+            <div class="perm-popover-header" data-i18n="perm_header">PERMISOS DE TU IA</div>
+
+            <button type="button" class="perm-option" id="btn-perm-auto" data-perm="auto">
+              <div class="perm-option-title">
+                <span data-i18n="perm_auto_title">Todo sin preguntar</span>
+                <span class="perm-check" id="check-perm-auto">✓</span>
+              </div>
+              <div class="perm-option-desc" data-i18n="perm_auto_desc">
+                Corre comandos, dibuja en AutoCAD y edita archivos sin pedirte permiso.
+              </div>
+            </button>
+
+            <button type="button" class="perm-option" id="btn-perm-ask" data-perm="ask">
+              <div class="perm-option-title">
+                <span data-i18n="perm_ask_title">Preguntar antes</span>
+                <span class="perm-check hidden" id="check-perm-ask">✓</span>
+              </div>
+              <div class="perm-option-desc" data-i18n="perm_ask_desc">
+                Te pide permiso antes de correr comandos o editar archivos.
+              </div>
+            </button>
+
+            <div class="perm-popover-footer" data-i18n="perm_footer">
+              Al cambiarlo, tu IA se reinicia y sigue con la misma plática.
+            </div>
+          </div>
+
+          <button type="button" id="btn-cli-permissions" class="composer-pill-btn perm-trigger-btn" title="Configurar si la IA trabaja sin preguntar o te pide permiso">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+            <span class="perm-prefix" data-i18n="perm_prefix">Permisos:</span>
+            <span id="cli-perm-label" class="perm-value auto">Sin preguntar</span>
+            <span class="perm-caret">▾</span>
+          </button>
+        </div>
+
+        <button id="btn-cli-new" class="composer-pill-btn accent-pill" title="Iniciar una conversación nueva limpia">
+          <span data-i18n="btn_new_chat">+ Nuevo chat</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VISTA 3: CHAT INTEGRADO CON API KEY / OLLAMA (Chat API)          -->
+    <!-- ================================================================ -->
+    <section id="view-chat-api" class="workspace-view chat-api-view hidden">
+      <div class="chat-api-subbar">
+        <div class="chat-api-left">
+          <button id="btn-history" class="icon-btn" title="Historial de conversaciones" aria-label="Historial">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="4" y1="12" x2="15" y2="12"></line>
+              <line x1="4" y1="18" x2="18" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="model-picker-wrap">
+            <span id="active-provider-dot" class="provider-tag">Gemini</span>
+            <select id="live-model-select" class="live-model-select" title="Cambiar modelo de API"></select>
+          </div>
+        </div>
+
+        <button id="btn-new-chat" class="subbar-btn" title="Nuevo chat (+)" data-i18n="btn_new_short">+ Nuevo</button>
+      </div>
+
+      <main id="chat-container" class="chat-container">
+        <div id="empty-state" class="empty-state">
+          <div class="hero-sparkle">
+            <img src="assets/red_panda.svg" alt="Red Panda CAD AI Assistant" class="hero-logo-img" />
+          </div>
+          <h1 class="hero-title" data-i18n="chat_api_title">Chat con API Key / Local</h1>
+          <p class="empty-desc" data-i18n="chat_api_desc">
+            Usa Gemini, OpenAI, Claude, OpenRouter u Ollama local con historial SQLite y auto-verificación visual.
+          </p>
+
+          <div class="suggestions-grid" id="suggestions-grid">
+            <button class="suggestion-card" data-sug="0" data-prompt="Dibuja una habitación rectangular de 4.0 x 3.5 metros con muros de 0.15 m de espesor, ejes, cotas y un vano de puerta de 0.90 m en el muro inferior.">
+              <span class="sug-title" data-i18n="sug_0_title">Dibujar espacio 2D</span>
+              <span class="sug-sub" data-i18n="sug_0_sub">Habitación 4 × 3.5 m con muros y cotas</span>
+            </button>
+            <button class="suggestion-card" data-sug="1" data-prompt="Crea un conjunto de capas arquitectónicas estándar (A-MUROS, A-PUERTAS, A-VENTANAS, A-MOBILIARIO, A-EJES, A-COTAS) con colores organizados.">
+              <span class="sug-title" data-i18n="sug_1_title">Capas estándar</span>
+              <span class="sug-sub" data-i18n="sug_1_sub">Muros, puertas, ejes y cotas</span>
+            </button>
+            <button class="suggestion-card" data-sug="2" data-prompt="Extruye en 3D los objetos cerrados que tengo seleccionados a una altura de 2.80 metros en la capa A-3D.">
+              <span class="sug-title" data-i18n="sug_2_title">Modelar en 3D</span>
+              <span class="sug-sub" data-i18n="sug_2_sub">Extruir selección a 2.80 m</span>
+            </button>
+            <button class="suggestion-card" data-sug="3" data-prompt="Revisa mi dibujo actual en AutoCAD: dime qué unidades, capa activa, capas principales y objetos seleccionados detectas.">
+              <span class="sug-title" data-i18n="sug_3_title">Revisar mi dibujo</span>
+              <span class="sug-sub" data-i18n="sug_3_sub">Unidades, capas y selección</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="messages-list" class="messages-list"></div>
+      </main>
+
+      <footer class="composer-shell">
+        <div id="pending-attachments" class="pending-attachments hidden"></div>
+
+        <div class="composer-box">
+          <textarea
+            id="prompt-input"
+            class="prompt-input"
+            rows="1"
+            data-i18n-placeholder="prompt_placeholder"
+            placeholder="Escribe tu petición para AutoCAD (o pega una captura con Ctrl+V)..."
+          ></textarea>
+
+          <div class="composer-toolbar">
+            <div class="composer-left-tools">
+              <button id="btn-attach" class="composer-pill-btn" title="Adjuntar imagen, PDF, Excel, Word o archivo DWG/DXF">
+                <span data-i18n="btn_attach">Adjuntar</span>
+              </button>
+
+              <button id="btn-capture-cad" class="composer-pill-btn" title="Tomar captura de tu pantalla de AutoCAD">
+                <span data-i18n="btn_cad_view">Vista CAD</span>
+              </button>
+
+              <!-- Acciones rápidas de arquitectura en Chat API -->
+              <div class="perm-popover-wrap" id="api-actions-popover-wrap">
+                <div id="api-actions-popover" class="perm-popover model-popover hidden" role="menu">
+                  <div class="perm-popover-header" data-i18n="actions_header">ACCIONES RÁPIDAS CAD</div>
+                  <div id="api-actions-options" class="model-options-list model-options-scroll"></div>
+                  <div class="perm-popover-footer" data-i18n="actions_api_footer">
+                    Prepara la instrucción experta para tu dibujo abierto.
+                  </div>
+                </div>
+
+                <button type="button" id="btn-api-actions" class="composer-pill-btn perm-trigger-btn" title="Tareas frecuentes de arquitectura en 1 clic">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                  <span class="perm-prefix" data-i18n="btn_actions">Acciones</span>
+                  <span class="perm-caret">▾</span>
+                </button>
+              </div>
+
+              <label id="verify-pill" class="preview-pill verify-pill active" title="Revisa visualmente lo dibujado y corrige errores sola">
+                <input type="checkbox" id="chk-agent-verify" checked />
+                <span class="preview-dot"></span>
+                <span data-i18n="lbl_auto_verify">Auto-verificar</span>
+              </label>
+
+              <label id="preview-pill" class="preview-pill" title="Ver el código AutoLISP antes de ejecutarlo">
+                <input type="checkbox" id="chk-preview-mode" />
+                <span class="preview-dot"></span>
+                <span data-i18n="lbl_preview">Vista previa</span>
+              </label>
+
+              <!-- Botón desplegable para elegir Modelo en Chat API -->
+              <div class="perm-popover-wrap" id="api-model-popover-wrap">
+                <div id="api-model-popover" class="perm-popover model-popover hidden" role="menu">
+                  <div id="api-model-popover-header" class="perm-popover-header">MODELO · CHAT API</div>
+                  <div id="api-model-options" class="model-options-list model-options-scroll"></div>
+                  <div class="perm-popover-footer" data-i18n="model_api_footer">
+                    Puedes cargar más modelos desde Configuración (⚙️).
+                  </div>
+                </div>
+
+                <button type="button" id="btn-api-model" class="composer-pill-btn perm-trigger-btn" title="Elegir modelo de IA en Chat API">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                    <rect x="9" y="9" width="6" height="6"></rect>
+                  </svg>
+                  <span id="api-model-label" class="api-model-label">Modelo</span>
+                  <span class="perm-caret">▾</span>
+                </button>
+              </div>
+            </div>
+
+            <button id="btn-send" class="send-btn" title="Enviar (Enter)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Drawer lateral de historial (para Chat API) -->
+    <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+    <aside id="history-drawer" class="history-drawer">
+      <div class="drawer-header">
+        <div>
+          <h2 data-i18n="drawer_title">Conversaciones</h2>
+          <p class="drawer-subtitle" data-i18n="drawer_sub">Guardadas en tu equipo (Chat API)</p>
+        </div>
+        <button id="btn-close-drawer" class="icon-btn" aria-label="Cerrar historial">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-actions">
+        <button id="btn-drawer-new-chat" class="btn-primary full-width" data-i18n="btn_new_chat">+ Nuevo chat</button>
+      </div>
+      <div id="conversation-list" class="conversation-list"></div>
+    </aside>
+
+    <!-- Overlay Drag & Drop -->
+    <div id="drop-overlay" class="drop-overlay hidden">
+      <div class="drop-box">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <p class="drop-title" data-i18n="drop_title">Suelta tus archivos aquí</p>
+        <p class="drop-sub" data-i18n="drop_sub">Imágenes, PDFs, Excel, Word o planos .DWG / .DXF</p>
+      </div>
+    </div>
+
+    <!-- Notificación flotante -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Modal de Notas del Despacho -->
+    <div id="notes-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 data-i18n="notes_title">Notas de tu despacho</h2>
+            <p class="modal-subtitle" data-i18n="notes_sub">Estándares fijos que todas tus IAs leerán automáticamente.</p>
+          </div>
+          <button id="btn-close-notes" class="icon-btn" title="Cerrar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <textarea id="notes-textarea" class="notes-textarea" rows="13" data-i18n-placeholder="notes_placeholder" placeholder="Escribe tus unidades, capas, especificaciones de concreto, estilos de cota..."></textarea>
+          <div class="storage-note">
+            <span data-i18n="notes_synced">Sincronizado con Gemini, ChatGPT, Claude, OpenCode y Chat API:</span>
+            <code id="notes-path-label">%APPDATA%\AutoCAD_AI_Assistant\notas_ia.md</code>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-notes" class="btn-ghost" data-i18n="btn_cancel">Cancelar</button>
+          <button type="button" id="btn-save-notes" class="btn-primary" data-i18n="btn_save_notes">Guardar notas</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Configuración (API Keys + MCP + Idioma) -->
+    <div id="settings-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="settings-title" data-i18n="settings_title">Configuración · Chat API y MCP</h2>
+            <p class="modal-subtitle" data-i18n="settings_sub">Configura tus API Keys, idioma o actualiza el servidor MCP de AutoCAD.</p>
+          </div>
+          <button id="btn-close-settings" class="icon-btn" title="Cerrar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-section settings-lang-row">
+            <label class="form-label" data-i18n="settings_lang_label">Idioma / Language</label>
+            <div class="lang-switch" role="group" aria-label="Language / Idioma">
+              <button type="button" id="btn-settings-lang-es" class="lang-btn active" data-lang="es">Español</button>
+              <button type="button" id="btn-settings-lang-en" class="lang-btn" data-lang="en">English</button>
+            </div>
+          </div>
+
+          <div class="mcp-status-box">
+            <div class="mcp-status-row">
+              <div>
+                <div class="mcp-title" data-i18n-html="mcp_title">Servidor MCP de AutoCAD (<code>autocad-ia</code>)</div>
+                <div id="mcp-status-desc" class="help-text" data-i18n="mcp_checking">Verificando registro MCP...</div>
+              </div>
+              <span id="mcp-badge" class="mcp-badge">Pendiente</span>
+            </div>
+            <button type="button" id="btn-configure-mcp" class="btn-secondary" data-i18n="btn_configure_mcp">
+              Conectar / Actualizar MCP de AutoCAD
+            </button>
+            <button type="button" id="btn-run-diagnostics" class="btn-secondary" data-i18n="btn_run_diagnostics">
+              Ejecutar diagnóstico rápido (AutoCAD + IA)
+            </button>
+            <div id="diagnostics-results" class="diagnostics-list hidden"></div>
+          </div>
+
+          <div class="form-section">
+            <label class="form-label" data-i18n="settings_provider_label">Proveedor para pestaña «Chat API»</label>
+            <div id="provider-cards" class="provider-cards"></div>
+            <p id="provider-help" class="help-text"></p>
+          </div>
+
+          <div id="field-base-url" class="form-section hidden">
+            <div class="label-row">
+              <label class="form-label" for="input-base-url" data-i18n="settings_base_url">URL del servidor local</label>
+              <div class="preset-pills">
+                <button type="button" class="pill-btn" data-url="http://localhost:11434">Ollama</button>
+                <button type="button" class="pill-btn" data-url="http://localhost:1234/v1">LM Studio</button>
+              </div>
+            </div>
+            <input id="input-base-url" type="text" class="text-input" placeholder="http://localhost:11434" />
+          </div>
+
+          <div id="field-api-key" class="form-section">
+            <label class="form-label" for="input-api-key" id="label-api-key">API Key</label>
+            <div class="input-with-action">
+              <input id="input-api-key" type="password" class="text-input" placeholder="Pega aquí tu clave API..." autocomplete="off" />
+              <button type="button" id="btn-toggle-key" class="input-action-btn" title="Mostrar / ocultar clave" data-i18n="btn_show">Ver</button>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <button type="button" id="btn-test-connection" class="btn-secondary" data-i18n="btn_test_conn">
+              Probar conexión y cargar modelos
+            </button>
+            <div id="test-status" class="test-status hidden"></div>
+          </div>
+
+          <div class="form-section">
+            <label class="form-label" for="settings-model-select" data-i18n="settings_model_label">Modelo activo en Chat API</label>
+            <select id="settings-model-select" class="select-input"></select>
+          </div>
+
+          <div class="storage-note">
+            <span>Red Panda CAD AI Assistant <strong id="app-version-label">v1.1.0</strong> · <span data-i18n="storage_saved_in">Guardado localmente en:</span></span>
+            <code id="appdata-path-label">%APPDATA%\AutoCAD_AI_Assistant\</code>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-settings" class="btn-ghost" data-i18n="btn_cancel">Cancelar</button>
+          <button type="button" id="btn-save-settings" class="btn-primary" data-i18n="btn_save_changes">Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/xterm.js"></script>
+  <script src="vendor/addon-fit.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
